@@ -25,11 +25,31 @@ minutes).
 - **Image URL** — an HTTP endpoint that returns PNG/JPEG, for example
   `http://homeassistant:8123/local/display.png` for a file in `/config/www/`
 - **Display size** — matching your panel
+- **Rotate 180°** — turn this on if the picture appears upside down (some displays
+  with a USB connector hang the other way up)
 - **Bearer token** — only if the URL requires auth. Home Assistant `/api/` URLs
   (use `http://supervisor/core/api/...`) pick up the supervisor token automatically
 
 Keep port **8080** published, and point the display at
 `http://<home-assistant-lan-ip>:8080`.
+
+## Show a Home Assistant dashboard
+
+The add-on displays an image; it does not render dashboards itself. To put a
+dashboard on the display, use an add-on that turns a dashboard into a picture and
+give its URL as the **Image URL**. For example
+[Puppet](https://github.com/balloob/home-assistant-addons/tree/main/puppet):
+
+1. Install Puppet from `https://github.com/balloob/home-assistant-addons`, give it a
+   long-lived access token, and start it.
+2. Make a dashboard view for the panel: 800 × 480 (7.5 inch) or 960 × 640 (10.2 inch),
+   with large black text on white. Thin lines, greys and small icons do not survive the
+   conversion to black and white.
+3. Set the **Image URL** to Puppet's screenshot of that view, at the panel size:
+   `http://homeassistant.local:10000/dashboard-epaper/0?viewport=800x480`
+
+Puppet runs a headless browser for each screenshot, which needs a reasonably
+powerful Home Assistant machine; small machines such as a Raspberry Pi 3 may struggle.
 
 ## Hosting your own fork
 
@@ -114,7 +134,8 @@ python server.py --url http://192.168.1.10:8123/local/display.png --display 7_5_
 ```
 
 `--display` accepts `7_5_inch` or `10_2_inch`. `--token` sends a Bearer token when
-fetching `--url`. Images that are not the exact panel size are resized.
+fetching `--url`. `--rotate-180` turns the picture upside down. Images that are
+not the exact panel size are resized.
 
 The image is converted to 1-bit with dithering.
 
@@ -129,7 +150,8 @@ The body of a `/render` response is the raw e-paper buffer:
 
 Starting from a 1-bit black/white image (white = 1):
 
-1. **10.2 inch display only:** flip the image top-to-bottom.
+1. **10.2 inch display only:** flip the image top-to-bottom. (A display that hangs
+   the other way up needs the image turned 180° before this.)
 2. Flatten to a pixel sequence in row-major order, then **reverse the whole sequence**.
 3. Pack 8 pixels per byte, most significant bit first.
 

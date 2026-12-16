@@ -1,5 +1,5 @@
 name: Invisible Local Render
-version: "0.2.0"
+version: "0.3.0"
 slug: invisible_local_render
 description: Serve frames to an Invisible Computers e-paper display from a PNG URL
 url: https://github.com/jonathon-m/ha-local-render-server
@@ -20,8 +20,10 @@ watchdog: http://[HOST]:[PORT:8080]/health
 options:
   url: http://homeassistant:8123/local/display.png
   display: 7_5_inch
+  rotate_180: false
   token: ""
 schema:
   url: str
   display: list(7_5_inch|10_2_inch)
+  rotate_180: bool
   token: password?
