@@ -13,4 +13,8 @@ if [ -n "${TOKEN}" ]; then
     ARGS+=(--token "${TOKEN}")
 fi
 
+if bashio::config.true 'rotate_180'; then
+    ARGS+=(--rotate-180)
+fi
+
 exec python3 /server.py "${ARGS[@]}"

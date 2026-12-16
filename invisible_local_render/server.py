@@ -59,10 +59,13 @@ def _open_image(source: str, token: str | None) -> Image.Image:
     return Image.open(source)
 
 
-def get_buffer(source: str, display: str, token: str | None = None) -> tuple[bytes, str]:
+def get_buffer(
+    source: str, display: str, token: str | None = None, rotate_180: bool = False
+) -> tuple[bytes, str]:
     """Convert the source image to the packed 1-bit display buffer.
 
-    1-bit image, resized if needed, flipped top-to-bottom on some displays,
+    1-bit image, resized if needed, turned 180 degrees if the display hangs the
+    other way up (rotate_180), flipped top-to-bottom on some displays,
     pixel order reversed, packed 8 pixels per byte MSB-first.
     Returns (buffer, hash-of-1bit-image) - the hash identifies the render.
     """
@@ -72,6 +75,8 @@ def get_buffer(source: str, display: str, token: str | None = None) -> tuple[byt
         image = image.convert("L").resize(size, Image.Resampling.LANCZOS)
     image = image.convert("1")
     render_hash = hashlib.sha224(image.tobytes()).hexdigest()
+    if rotate_180:
+        image = image.transpose(Image.Transpose.ROTATE_180)
     if display in FLIPPED_DISPLAYS:
         image = image.transpose(Image.FLIP_TOP_BOTTOM)
     pixels = numpy.asarray(image).ravel()  # row-major, same order as PIL getdata()
@@ -86,6 +91,11 @@ def main():
     parser.add_argument("--token", help="Bearer token sent when fetching --url")
     parser.add_argument("--display", choices=RESOLUTIONS, default="7_5_inch")
     parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument(
+        "--rotate-180",
+        action="store_true",
+        help="Turn the image 180 degrees, for displays that hang the other way up",
+    )
     args = parser.parse_args()
     source = args.url or args.image
     if not source:
@@ -111,7 +121,9 @@ def main():
                 self.wfile.write(b"ok")
             elif url.path == "/render":
                 try:
-                    buffer, render_hash = get_buffer(source, args.display, args.token)
+                    buffer, render_hash = get_buffer(
+                        source, args.display, args.token, args.rotate_180
+                    )
                     state["last_buffer"] = buffer
                     state["last_hash"] = render_hash
                 except (OSError, urllib.error.URLError, ValueError) as exc:

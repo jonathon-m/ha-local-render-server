@@ -5,6 +5,9 @@ configuration:
   display:
     name: Display size
     description: Panel size of your Invisible Computers device.
+  rotate_180:
+    name: Rotate 180°
+    description: Turn the picture upside down. Turn this on if the picture appears upside down on your display (some displays with a USB connector hang the other way up).
   token:
     name: Bearer token
     description: Optional token for the image URL. Leave empty for public URLs. Home Assistant API URLs can use the add-on supervisor token automatically.
